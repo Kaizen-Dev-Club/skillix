@@ -9,14 +9,14 @@ This document guides student developers, contributors, and maintainers on how to
 Because the platform is split into `frontend/` and `backend/` directories within a unified repository, members of both teams must work in harmony without blocking one another.
 
 ### 1.1 The API Contract as the Single Source of Truth
-- **Before coding any new feature**, both teams must review and agree on the endpoint specification in [`docs/API_CONTRACT.md`](file:///Users/vikas/Desktop/skillix/docs/API_CONTRACT.md).
+- **Before coding any new feature**, both teams must review and agree on the endpoint specification in [`docs/API_CONTRACT.md`](API_CONTRACT.md).
 - **Backend Responsibility**: Implement the business logic, data models, validation schemas, and REST endpoints matching the agreed request and response envelope format.
 - **Frontend Responsibility**: Build UI views, components, and client-side integration against mock data or the agreed endpoint shapes, without waiting for the backend to be fully deployed.
 
 ### 1.2 Issue Assignment & Tracking
 1. Browse open issues on GitHub. Issues are tagged by domain:
    - `area/frontend` — Tasks for Next.js, React components, and Tailwind styling.
-   - `area/backend` — Tasks for Express routes, MongoDB models, and Zod validation.
+   - `area/backend` — Tasks for Express routes, PostgreSQL/Prisma models and migrations, and Zod validation.
    - `area/docs` — Documentation and workflow improvements.
 2. Comment on an issue expressing intent to work on it (e.g., *"I'd like to work on this issue"*).
 3. Wait for maintainer assignment before starting to prevent duplicate or conflicting PRs.
@@ -55,7 +55,7 @@ We strictly follow the [Conventional Commits](https://www.conventionalcommits.or
 
 ### Examples:
 - `feat(frontend): create initial event card and grid layout`
-- `feat(backend): introduce mongoose schema for event entity`
+- `feat(backend): add prisma event model and migration`
 - `fix(backend): resolve validation error on event end date`
 - `docs(api): document query parameters for event filtering`
 
@@ -76,7 +76,7 @@ Before opening a pull request, ensure:
    git push origin <your-branch-name>
    ```
 2. Navigate to the GitHub repository and click **Compare & pull request**.
-3. Fill out the [Pull Request Template](file:///Users/vikas/Desktop/skillix/.github/PULL_REQUEST_TEMPLATE.md):
+3. Fill out the [Pull Request Template](../.github/PULL_REQUEST_TEMPLATE.md):
    - Summarize the change and motivation.
    - Link related issues (e.g., `Closes #42`).
    - Specify whether the change affects `frontend/`, `backend/`, or `docs/`.

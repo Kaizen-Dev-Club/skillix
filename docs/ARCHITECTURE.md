@@ -6,6 +6,8 @@
 
 Skillix is designed as a modular, decoupled full-stack application within a unified monorepo. It cleanly separates the client-side user experience from server-side domain logic and data persistence.
 
+The approved backend stack is **Node.js + Express.js + TypeScript + PostgreSQL + Prisma ORM**, with Zod request validation. See the [Backend Stack Decision](BACKEND_STACK_DECISION.md) for the rationale and implementation requirements.
+
 ```text
 ┌────────────────────────────────────────────────────────┐
 │                   Client Layer                         │
@@ -31,11 +33,11 @@ Skillix is designed as a modular, decoupled full-stack application within a unif
 │   └── Applications Module  (Tracker Pipeline)          │
 └───────────────────────────┬────────────────────────────┘
                             │
-                     Mongoose ODM
+                      Prisma ORM
                             │
 ┌───────────────────────────▼────────────────────────────┐
 │                   Persistence Layer                    │
-│   MongoDB Database (`skillix`)                         │
+│   PostgreSQL Database (`skillix`)                      │
 └────────────────────────────────────────────────────────┘
 ```
 
@@ -53,7 +55,7 @@ Skillix is designed as a modular, decoupled full-stack application within a unif
 - **Request Ingress**: Express router with middleware chains for security headers, CORS origin enforcement, body parsing, and route logging.
 - **Input Validation**: Zod schemas validate `req.body`, `req.query`, and `req.params` before controller execution.
 - **Business Logic**: Domain services encapsulate rules (capacity constraints, duplicate registration checks, state transition guards).
-- **Persistence**: Mongoose models handle schema enforcement, indexes, and document lifecycles.
+- **Persistence**: A shared Prisma client executes queries and transactions against PostgreSQL. Prisma models and migrations define relational constraints and indexes.
 - **Health & Telemetry**: `/api/health` reports system uptime, environment, and live database connection state.
 
 ---
@@ -81,7 +83,7 @@ Client Request
 5. Domain Service (Executes business logic & rules)
             │
             ▼
-6. Database Layer (Executes MongoDB operations via Mongoose)
+6. Database Layer (Executes PostgreSQL operations via Prisma)
             │
             ▼
 7. Standard Response Formatter (`sendSuccess` / `sendError`)
@@ -98,21 +100,27 @@ To maintain clean separation of concerns and allow independent feature developme
 
 | Module | Core Responsibility | Planned Components |
 | :--- | :--- | :--- |
-| **`events`** | Event lifecycle, organizer submissions, admin approvals, categories | `events.routes.ts`, `events.controller.ts`, `events.service.ts`, `events.model.ts`, `events.validation.ts` |
-| **`registrations`** | Student registration, capacity limits, attendee rosters, check-in | `registrations.routes.ts`, `registrations.controller.ts`, `registrations.service.ts`, `registrations.model.ts` |
-| **`opportunities`** | Verified external competitions, hackathons, scholarships | `opportunities.routes.ts`, `opportunities.controller.ts`, `opportunities.service.ts`, `opportunities.model.ts` |
-| **`applications`** | Student application tracker stages (Saved, Applied, Interview) | `applications.routes.ts`, `applications.controller.ts`, `applications.service.ts`, `applications.model.ts` |
+| **`events`** | Event lifecycle, organizer submissions, admin approvals, categories | `events.routes.ts`, `events.controller.ts`, `events.service.ts`, `events.validation.ts` |
+| **`registrations`** | Student registration, capacity limits, attendee rosters, check-in | `registrations.routes.ts`, `registrations.controller.ts`, `registrations.service.ts`, `registrations.validation.ts` |
+| **`opportunities`** | Verified external competitions, hackathons, scholarships | `opportunities.routes.ts`, `opportunities.controller.ts`, `opportunities.service.ts`, `opportunities.validation.ts` |
+| **`applications`** | Student application tracker stages (Saved, Applied, Interview) | `applications.routes.ts`, `applications.controller.ts`, `applications.service.ts`, `applications.validation.ts` |
+
+Database models for these modules live in the Prisma schema under `backend/prisma/`, with committed migrations in the same directory. Feature services use the shared client from `backend/src/db/`.
 
 ---
 
 ## 5. Database Integration & Data Modeling Strategy
 
-- **Driver**: MongoDB with Mongoose ODM.
-- **Connection Management**: Configured in `backend/src/db/connection.ts` with connection pooling, server selection timeout, and graceful teardown hooks on `SIGINT` / `SIGTERM`.
+- **Database & Access**: PostgreSQL with Prisma ORM. Initialize the schema and migration files under `backend/prisma/` during backend setup.
+- **Connection Management**: Reuse one Prisma client per server process, configured through a validated `DATABASE_URL`. Configure connection pooling and timeouts for the selected deployment and close connections during graceful shutdown on `SIGINT` / `SIGTERM`.
+- **Schema Changes**: Review and commit migrations alongside the Prisma schema; apply them to local/test databases and through a controlled deployment step for production. Do not use ad hoc schema synchronization in production.
 - **Integrity & Constraints**:
-  - Event capacity checked atomically to prevent race conditions during concurrent registrations.
-  - Compound unique index on `{ eventId: 1, studentId: 1 }` in the Registration collection to prevent duplicate registrations at the database level.
-  - Foreign key-style references using MongoDB `ObjectId` with indexes on query fields (`status`, `startDate`, `deadline`).
+  - Use UUID primary keys and real foreign keys for event organizers and registration event/student relationships.
+  - Enforce a compound unique constraint on Registration `(eventId, studentId)` at the database level.
+  - Add indexes based on feed and roster queries, including event status/start date and registration event/student references.
+  - Keep seat allocation and registration creation in one transaction. Lock the event row before checking current approval status, deadline, and capacity, then insert the registration and update any stored count before committing. All operations that affect seat availability must follow the same locking protocol.
+  - Roll back the whole transaction if insertion fails; map the registration uniqueness violation to `DUPLICATE_REGISTRATION` rather than exposing database errors.
+- **Verification**: Run integration tests against PostgreSQL with committed migrations applied, covering concurrent last-seat requests, duplicate requests, and rollback after a failed write.
 
 ---
 
@@ -123,7 +131,7 @@ Authentication is planned before full feature implementation:
 ### Architecture Options Under Evaluation
 1. **Option A: Session-based Auth with HTTP-only Cookies**
    - *Pros*: Highly secure against XSS attacks; straightforward revocation.
-   - *Cons*: Requires server-side session store (e.g. MongoDB or Redis) if scaled horizontally.
+   - *Cons*: Requires a shared server-side session store (e.g. PostgreSQL) if scaled horizontally.
 2. **Option B: Stateless JWT with Refresh Tokens in HTTP-only Cookies**
    - *Pros*: Scales horizontally across serverless or containerized environments; low database overhead.
    - *Cons*: Token revocation requires a blocklist or short expiration windows.

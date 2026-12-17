@@ -12,7 +12,7 @@ A clear and concise description of what the bug is.
 ### Affected Area
 - [ ] Frontend (Next.js / UI)
 - [ ] Backend (API / Node.js)
-- [ ] Database (MongoDB / Mongoose)
+- [ ] Database (PostgreSQL / Prisma)
 - [ ] Documentation / CI / Setup
 
 ### Steps to Reproduce

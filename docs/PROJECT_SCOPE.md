@@ -55,7 +55,7 @@ The initial MVP focuses exclusively on validating the **core college event lifec
 - **Core Infrastructure**:
   - Express API with Zod request validation and error middleware.
   - Next.js frontend with Tailwind CSS and responsive UI.
-  - MongoDB database schemas for Events and Registrations.
+  - PostgreSQL relational models for Users, Events, and Registrations, managed through Prisma ORM and version-controlled migrations.
   - System health monitor endpoint (`/api/health`).
 
 #### Out-of-Scope for Phase 1 MVP (Deferred to Later Phases):
