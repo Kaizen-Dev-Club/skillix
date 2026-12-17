@@ -1,6 +1,6 @@
 # Skillix: System Architecture & Design
 
-> **Notice**: This document outlines the **proposed architecture** for upcoming development. Neither the frontend nor backend applications are currently implemented. This serves as the blueprint for development teams.
+> The [backend foundation](../backend/README.md) implements `GET /api/health`. The frontend and domain endpoints are planned.
 
 ## 1. High-Level Architecture Overview
 
@@ -157,4 +157,4 @@ The decoupled architecture allows frontend and backend engineers to develop feat
 2. **Mocking & Isolation**:
    - The frontend uses the typed `apiClient` and TypeScript interfaces from `src/types/` to build UI features even before backend endpoints are deployed.
    - The backend uses Vitest and Supertest to write integration tests validating controllers against the contract without needing the frontend.
-3. **Local Orchestration**: Root `npm run dev` boots both services via `concurrently`, providing hot reload across both layers.
+3. **Local development**: Run `npm run dev` from `backend/` after completing the [setup steps](../backend/README.md).

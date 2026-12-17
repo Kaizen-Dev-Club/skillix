@@ -1,8 +1,8 @@
 # Backend Stack Decision
 
-- **Status**: Approved for upcoming implementation
+- **Status**: Approved
 - **Recorded**: 2026-11-16
-- **Implementation status**: Documentation and directory skeleton only; no application dependencies, database schema, or server have been initialized.
+- **At the time of the decision**: Documentation and directory skeleton only; no application dependencies, database schema, or server have been initialized.
 
 ## Decision
 

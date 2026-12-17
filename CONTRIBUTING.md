@@ -2,9 +2,7 @@
 
 Welcome to **Skillix (Unified Event & Opportunity Management Platform)**! We are an open-source campus project developed by and for college students, mentors, and club organizers.
 
-> **Project Phase: Repository Foundation & Initial Skeleton**
->
-> Implementation of the frontend and backend applications has **not started yet**. This repository currently contains the directory skeleton, architectural blueprints, and API contracts. Development will begin from scratch according to the guidelines below.
+Start with the [backend setup guide](backend/README.md) to run the API, connect PostgreSQL and run checks.
 
 ---
 
@@ -27,20 +25,19 @@ Welcome to **Skillix (Unified Event & Opportunity Management Platform)**! We are
 
 ---
 
-## 2. Development Setup & Starting from Scratch
+## 2. Development Setup
 
-When implementation begins:
 - **Frontend Team**: Will initialize the Next.js App Router project inside [`frontend/`](frontend) using React, TypeScript, and Tailwind CSS.
-- **Backend Team**: Will initialize the Express.js project inside [`backend/`](backend) using Node.js, TypeScript, PostgreSQL, Prisma ORM, and Zod.
+- **Backend Team**: Develop the Express.js API inside [`backend/`](backend) using Node.js, TypeScript, PostgreSQL, Prisma ORM, and Zod.
 
 ### Backend database expectations
 
 - Use PostgreSQL for local development and integration tests, with separate databases and credentials for each environment.
-- Validate `DATABASE_URL` at startup and publish only placeholder configuration in `backend/.env.example` when scaffolding the backend.
+- Validate `DATABASE_URL` at startup and publish only placeholder configuration in `backend/.env.example`.
 - Keep the Prisma schema and migrations under `backend/prisma/`; review and commit schema changes together with their migrations. Pin compatible Prisma and database driver versions in the backend manifest and lockfile during setup.
 - Apply committed migrations to a fresh test database before running integration tests. Review generated SQL, including foreign keys, uniqueness constraints, and indexes.
 - Test duplicate registrations, concurrent attempts to claim the last seat, and rollback after failed registration writes against PostgreSQL.
-- See the [Backend Stack Decision](docs/BACKEND_STACK_DECISION.md) for the approved stack and registration transaction design. These requirements describe upcoming implementation; database tooling is not installed yet.
+- See the [Backend Stack Decision](docs/BACKEND_STACK_DECISION.md) for the approved stack and registration transaction design.
 
 Do not commit application code outside of your assigned module. Always ensure the API contract in [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md) is respected.
 

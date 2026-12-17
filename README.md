@@ -4,10 +4,7 @@ An open-source campus platform designed to help college students discover opport
 
 ---
 
-> ### ⚠️ Project Status: Repository Skeleton & Documentation Only
-> **Application implementation has not started.**
->
-> This repository contains the directory structure, architectural blueprints, API contracts, and contributor guidelines. No frontend components, backend servers, database models, or dependencies are currently installed. Club members and contributors will develop the frontend and backend from scratch using this documentation as their primary reference.
+The [backend setup guide](backend/README.md) covers installation, database setup and tests. The health endpoint is live when the API starts. The frontend and event workflow are planned.
 
 ---
 
@@ -123,7 +120,7 @@ To maintain focus on a rock-solid foundation, the following features are **expli
 ### Backend Team Responsibilities (`backend/`)
 - Initialize Express server with TypeScript, CORS, and centralized error handling inside `backend/`.
 - Configure a shared Prisma client and database lifecycle hooks in `backend/src/db/`.
-- Define relational models and version-controlled migrations under `backend/prisma/` when scaffolding the backend.
+- Define relational models and version-controlled migrations under `backend/prisma/`.
 - Validate all incoming requests using Zod schemas before passing them to service handlers.
 - Enforce business logic: transactional capacity management, database-level duplicate registration prevention, and RBAC rules.
 - Implement the health check endpoint and domain routes according to [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md).
@@ -143,7 +140,7 @@ skillix/
 │   │   ├── lib/                   # API client and client-side utilities
 │   │   └── types/                 # Shared TypeScript interfaces
 │   └── tests/                     # Frontend unit and component tests
-├── backend/                       # Backend service workspace (to be implemented)
+├── backend/                       # Express API and PostgreSQL health check
 │   ├── src/
 │   │   ├── config/                # Environment configuration and validation
 │   │   ├── db/                    # Shared Prisma client and database lifecycle management
@@ -177,7 +174,7 @@ skillix/
 └── README.md                      # Project master documentation (this file)
 ```
 
-Backend scaffolding will add `backend/prisma/` for the Prisma schema and migrations. The approved database decision and implementation requirements are documented in [Backend Stack Decision](docs/BACKEND_STACK_DECISION.md).
+The backend uses `backend/prisma/` for the Prisma schema and migrations. The approved database decision and implementation requirements are documented in [Backend Stack Decision](docs/BACKEND_STACK_DECISION.md).
 
 ---
 

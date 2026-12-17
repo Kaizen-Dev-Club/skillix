@@ -1,6 +1,6 @@
 # Skillix: API Specification & Contract
 
-> **Important**: All endpoints listed in this specification are **proposed, not implemented**. Neither the frontend nor backend application code has been created yet. This contract serves as the development blueprint for the backend and frontend teams.
+> The [backend foundation](../backend/README.md) implements `GET /api/health`. The frontend and domain endpoints are planned.
 
 This document defines the REST API contract for the Skillix backend. All requests and responses use JSON format with UTF-8 encoding.
 
@@ -50,10 +50,11 @@ The backend uses PostgreSQL through Prisma ORM. Resource IDs are UUID strings; c
 ## 1. System & Telemetry Endpoints
 
 ### 1.1 Health Check
-- **Status**: :construction: **Proposed (Not Implemented)**
+- **Status**: Implemented
 - **Method & Path**: `GET /api/health`
 - **Auth Required**: None (Public)
 - **Description**: Returns server status, uptime, environment, and PostgreSQL availability, verified with a lightweight query through Prisma. Do not expose connection strings or database error details.
+- **Database failure (503)**: Returns the standard error envelope with code `DATABASE_UNAVAILABLE`.
 - **Success Response (200 OK)**:
 ```json
 {
@@ -271,3 +272,5 @@ The backend uses PostgreSQL through Prisma ORM. Resource IDs are UUID strings; c
 | `EVENT_CAPACITY_FULL` | 409 | Event has reached maximum registration capacity |
 | `DUPLICATE_REGISTRATION` | 409 | Student is already registered for this event |
 | `INTERNAL_SERVER_ERROR` | 500 | Unhandled server error |
+| `PAYLOAD_TOO_LARGE` | 413 | JSON exceeds 100 KiB |
+| `DATABASE_UNAVAILABLE` | 503 | Health query failed |
