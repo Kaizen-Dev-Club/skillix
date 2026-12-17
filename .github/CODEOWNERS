@@ -1,0 +1,5 @@
+# Either backend maintainer may approve changes to these paths.
+/backend/                       @Tejaa11 @vikash2006-dot
+/docs/API_CONTRACT.md           @Tejaa11 @vikash2006-dot
+/docs/BACKEND_STACK_DECISION.md @Tejaa11 @vikash2006-dot
+/.github/CODEOWNERS             @Tejaa11 @vikash2006-dot
