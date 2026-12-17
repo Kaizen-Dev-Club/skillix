@@ -4,10 +4,7 @@ An open-source campus platform designed to help college students discover opport
 
 ---
 
-> ### ⚠️ Project Status: Repository Skeleton & Documentation Only
-> **Application implementation has not started.**
->
-> This repository contains the directory structure, architectural blueprints, API contracts, and contributor guidelines. No frontend components, backend servers, database models, or dependencies are currently installed. Club members and contributors will develop the frontend and backend from scratch using this documentation as their primary reference.
+The [backend setup guide](backend/README.md) covers installation, database setup and tests. The health endpoint is live when the API starts. The frontend and event workflow are planned.
 
 ---
 
@@ -105,7 +102,8 @@ To maintain focus on a rock-solid foundation, the following features are **expli
 | **Styling** | Tailwind CSS | Utility-first styling enabling responsive layouts and design system consistency without runtime CSS overhead. |
 | **Backend** | Node.js + Express.js | Lightweight, mature, unopinionated framework well suited for modular REST APIs. |
 | **Language** | TypeScript (Strict) | End-to-end type safety between client and server domain models to prevent runtime contract errors. |
-| **Database** | MongoDB + Mongoose ODM | Flexible document modeling for rich event metadata, tags, and attendee lists. |
+| **Database** | PostgreSQL | Relational integrity for users, events, registrations, and approvals, with transactions for capacity management. |
+| **Database Access & Migrations** | Prisma ORM | Typed database access and version-controlled schema migrations. |
 | **Validation** | Zod | Declarative, type-inferred schema validation for request bodies, query params, and environment variables. |
 
 ---
@@ -116,15 +114,16 @@ To maintain focus on a rock-solid foundation, the following features are **expli
 - Initialize Next.js project with TypeScript and Tailwind CSS inside `frontend/`.
 - Build reusable UI primitives (`Button`, `Card`, `Badge`) and layout components (`Navbar`, `Footer`).
 - Implement pages for event browsing, event detail views, submission forms, and student registration.
-- Build a typed API client adhering to [`docs/API_CONTRACT.md`](file:///Users/vikas/Desktop/skillix/docs/API_CONTRACT.md).
+- Build a typed API client adhering to [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md).
 - Develop client-side state management and error displays without relying on hidden controls for security.
 
 ### Backend Team Responsibilities (`backend/`)
 - Initialize Express server with TypeScript, CORS, and centralized error handling inside `backend/`.
-- Configure Mongoose connection and lifecycle hooks in `backend/src/db/`.
+- Configure a shared Prisma client and database lifecycle hooks in `backend/src/db/`.
+- Define relational models and version-controlled migrations under `backend/prisma/`.
 - Validate all incoming requests using Zod schemas before passing them to service handlers.
-- Enforce business logic: atomic capacity checking, duplicate registration prevention, and RBAC rules.
-- Implement the health check endpoint and domain routes according to [`docs/API_CONTRACT.md`](file:///Users/vikas/Desktop/skillix/docs/API_CONTRACT.md).
+- Enforce business logic: transactional capacity management, database-level duplicate registration prevention, and RBAC rules.
+- Implement the health check endpoint and domain routes according to [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md).
 
 ---
 
@@ -141,10 +140,10 @@ skillix/
 │   │   ├── lib/                   # API client and client-side utilities
 │   │   └── types/                 # Shared TypeScript interfaces
 │   └── tests/                     # Frontend unit and component tests
-├── backend/                       # Backend service workspace (to be implemented)
+├── backend/                       # Express API and PostgreSQL health check
 │   ├── src/
 │   │   ├── config/                # Environment configuration and validation
-│   │   ├── db/                    # Database connection and lifecycle management
+│   │   ├── db/                    # Shared Prisma client and database lifecycle management
 │   │   ├── middleware/            # Error handling, request validation, CORS, auth
 │   │   ├── modules/               # Domain feature modules
 │   │   │   ├── events/            # Event creation, review, and public listings
@@ -157,6 +156,7 @@ skillix/
 ├── docs/                          # Comprehensive project documentation
 │   ├── PROJECT_SCOPE.md           # Scope boundaries, user personas, acceptance criteria
 │   ├── ARCHITECTURE.md            # System architecture, layer responsibilities, RBAC
+│   ├── BACKEND_STACK_DECISION.md  # Approved backend stack and database requirements
 │   ├── API_CONTRACT.md            # Proposed REST API endpoint specifications
 │   └── CONTRIBUTING_WORKFLOW.md   # Team coordination, branching, and PR lifecycle
 ├── .github/                       # GitHub community templates and CI workflows
@@ -174,11 +174,13 @@ skillix/
 └── README.md                      # Project master documentation (this file)
 ```
 
+The backend uses `backend/prisma/` for the Prisma schema and migrations. The approved database decision and implementation requirements are documented in [Backend Stack Decision](docs/BACKEND_STACK_DECISION.md).
+
 ---
 
 ## 9. API Contract & Integration Expectations
 
-All client-server communication will follow standard JSON REST conventions as detailed in [`docs/API_CONTRACT.md`](file:///Users/vikas/Desktop/skillix/docs/API_CONTRACT.md).
+All client-server communication will follow standard JSON REST conventions as detailed in [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md).
 
 - **Standard Success Format**:
   ```json
@@ -217,8 +219,8 @@ We welcome contributions from students, developers, and club members.
 3. **Commit Messages**: Follow [Conventional Commits](https://www.conventionalcommits.org/):
    - `feat(events): add event proposal form`
    - `fix(auth): correct token expiration handling`
-4. **Pull Requests**: Open a PR filling out the [Pull Request Template](file:///Users/vikas/Desktop/skillix/.github/PULL_REQUEST_TEMPLATE.md). All PRs require review from a maintainer and passing CI checks.
-5. For full guidelines, read [`docs/CONTRIBUTING_WORKFLOW.md`](file:///Users/vikas/Desktop/skillix/docs/CONTRIBUTING_WORKFLOW.md) and [`CONTRIBUTING.md`](file:///Users/vikas/Desktop/skillix/CONTRIBUTING.md).
+4. **Pull Requests**: Open a PR filling out the [Pull Request Template](.github/PULL_REQUEST_TEMPLATE.md). All PRs require review from a maintainer and passing CI checks.
+5. For full guidelines, read [`docs/CONTRIBUTING_WORKFLOW.md`](docs/CONTRIBUTING_WORKFLOW.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ---
 
@@ -235,7 +237,7 @@ When implementation begins, contributors must adhere to these standards:
 - **Never Commit Secrets**: Environment variables (`.env`) containing real secrets or database URIs must never be committed. Templates (`.env.example`) must be used.
 - **Input Validation**: All incoming requests must be parsed and validated with Zod before processing.
 - **Server-Side Authorization**: Hiding a button on the frontend is not security. All state changes and sensitive operations must be verified and authorized on the backend.
-- **Responsible Disclosure**: See [`SECURITY.md`](file:///Users/vikas/Desktop/skillix/SECURITY.md) for vulnerability reporting procedures.
+- **Responsible Disclosure**: See [`SECURITY.md`](SECURITY.md) for vulnerability reporting procedures.
 
 ---
 
@@ -249,6 +251,6 @@ When implementation begins, contributors must adhere to these standards:
 
 ## 13. License & Community
 
-- **License**: This project is licensed under the [MIT License](file:///Users/vikas/Desktop/skillix/LICENSE).
-- **Code of Conduct**: We are committed to an open, inclusive, and harassment-free community. See [`CODE_OF_CONDUCT.md`](file:///Users/vikas/Desktop/skillix/CODE_OF_CONDUCT.md).
+- **License**: This project is licensed under the [MIT License](LICENSE).
+- **Code of Conduct**: We are committed to an open, inclusive, and harassment-free community. See [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 - **Community**: Maintained with passion by the **[Kaizen Dev Club](https://github.com/Kaizen-Dev-Club)**.

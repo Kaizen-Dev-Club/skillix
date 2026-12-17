@@ -34,50 +34,39 @@ jobs:
   backend-checks:
     name: Backend Lint, Typecheck, Test & Build
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: skillix
+          POSTGRES_PASSWORD: skillix
+          POSTGRES_DB: skillix_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U skillix -d skillix_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://skillix:skillix@127.0.0.1:5432/skillix_test
+      TEST_DATABASE_URL: postgresql://skillix:skillix@127.0.0.1:5432/skillix_test
     defaults:
       run:
         working-directory: backend
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Check if backend package.json exists
-        id: check_backend
-        run: |
-          if [ -f "package.json" ]; then
-            echo "exists=true" >> $GITHUB_OUTPUT
-          else
-            echo "exists=false" >> $GITHUB_OUTPUT
-            echo "Backend package.json not yet created by team. Skipping build steps."
-          fi
-
-      - name: Set up Node.js
-        if: steps.check_backend.outputs.exists == 'true'
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: "npm"
+          node-version: 24
+          cache: npm
           cache-dependency-path: backend/package-lock.json
-
-      - name: Install dependencies
-        if: steps.check_backend.outputs.exists == 'true'
-        run: npm ci
-
-      - name: Run ESLint
-        if: steps.check_backend.outputs.exists == 'true'
-        run: npm run lint
-
-      - name: Validate TypeScript types
-        if: steps.check_backend.outputs.exists == 'true'
-        run: npm run typecheck
-
-      - name: Execute automated tests
-        if: steps.check_backend.outputs.exists == 'true'
-        run: npm run test
-
-      - name: Compile backend TypeScript
-        if: steps.check_backend.outputs.exists == 'true'
-        run: npm run build
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run db:deploy
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
 
   frontend-checks:
     name: Frontend Lint, Typecheck, Test & Build

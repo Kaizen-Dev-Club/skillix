@@ -1,8 +1,10 @@
 # Skillix: API Specification & Contract
 
-> **Important**: All endpoints listed in this specification are **proposed, not implemented**. Neither the frontend nor backend application code has been created yet. This contract serves as the development blueprint for the backend and frontend teams.
+> The [backend foundation](../backend/README.md) implements `GET /api/health`. The frontend and domain endpoints are planned.
 
 This document defines the REST API contract for the Skillix backend. All requests and responses use JSON format with UTF-8 encoding.
+
+The backend uses PostgreSQL through Prisma ORM. Resource IDs are UUID strings; clients must treat IDs as opaque values. Dates remain ISO-8601 strings. The stack change keeps existing route paths and business status values.
 
 ## Response Envelope Conventions
 
@@ -48,10 +50,11 @@ This document defines the REST API contract for the Skillix backend. All request
 ## 1. System & Telemetry Endpoints
 
 ### 1.1 Health Check
-- **Status**: :construction: **Proposed (Not Implemented)**
+- **Status**: Implemented
 - **Method & Path**: `GET /api/health`
 - **Auth Required**: None (Public)
-- **Description**: Returns server status, uptime, environment, and MongoDB connection status.
+- **Description**: Returns server status, uptime, environment, and PostgreSQL availability, verified with a lightweight query through Prisma. Do not expose connection strings or database error details.
+- **Database failure (503)**: Returns the standard error envelope with code `DATABASE_UNAVAILABLE`.
 - **Success Response (200 OK)**:
 ```json
 {
@@ -64,8 +67,7 @@ This document defines the REST API contract for the Skillix backend. All request
     "environment": "development",
     "uptimeSeconds": 128,
     "database": {
-      "status": "connected",
-      "readyState": 1
+      "status": "connected"
     }
   },
   "meta": {
@@ -104,7 +106,7 @@ This document defines the REST API contract for the Skillix backend. All request
   "success": true,
   "message": "Event proposal submitted for admin review",
   "data": {
-    "id": "67104b281f62d98a0c5f1122",
+    "id": "3e13836b-39c7-4b1c-8bf0-573084578bb0",
     "title": "HackCampus 2026",
     "status": "pending_approval",
     "createdAt": "2026-10-16T12:00:00.000Z"
@@ -129,7 +131,7 @@ This document defines the REST API contract for the Skillix backend. All request
   "data": {
     "events": [
       {
-        "id": "67104b281f62d98a0c5f1122",
+        "id": "3e13836b-39c7-4b1c-8bf0-573084578bb0",
         "title": "HackCampus 2026",
         "category": "hackathon",
         "venueType": "in-person",
@@ -161,7 +163,7 @@ This document defines the REST API contract for the Skillix backend. All request
 {
   "success": true,
   "data": {
-    "id": "67104b281f62d98a0c5f1122",
+    "id": "3e13836b-39c7-4b1c-8bf0-573084578bb0",
     "title": "HackCampus 2026",
     "description": "Full event description...",
     "category": "hackathon",
@@ -197,7 +199,7 @@ This document defines the REST API contract for the Skillix backend. All request
   "success": true,
   "message": "Event status updated to approved",
   "data": {
-    "id": "67104b281f62d98a0c5f1122",
+    "id": "3e13836b-39c7-4b1c-8bf0-573084578bb0",
     "status": "approved",
     "reviewedAt": "2026-10-16T12:30:00.000Z"
   }
@@ -219,8 +221,8 @@ This document defines the REST API contract for the Skillix backend. All request
   "success": true,
   "message": "Successfully registered for HackCampus 2026",
   "data": {
-    "registrationId": "67104c991f62d98a0c5f3344",
-    "eventId": "67104b281f62d98a0c5f1122",
+    "registrationId": "8ff51d7b-6b88-4eb3-bb76-174ff1c7f6e4",
+    "eventId": "3e13836b-39c7-4b1c-8bf0-573084578bb0",
     "status": "confirmed",
     "registeredAt": "2026-10-16T12:45:00.000Z"
   }
@@ -239,12 +241,12 @@ This document defines the REST API contract for the Skillix backend. All request
 {
   "success": true,
   "data": {
-    "eventId": "67104b281f62d98a0c5f1122",
+    "eventId": "3e13836b-39c7-4b1c-8bf0-573084578bb0",
     "totalRegistrations": 42,
     "attendees": [
       {
-        "registrationId": "67104c991f62d98a0c5f3344",
-        "studentId": "std_101",
+        "registrationId": "8ff51d7b-6b88-4eb3-bb76-174ff1c7f6e4",
+        "studentId": "c4a7d7e8-a15f-4f1c-a14b-41bc86591d05",
         "name": "Jane Doe",
         "email": "jane@campus.edu",
         "status": "confirmed",
@@ -270,3 +272,5 @@ This document defines the REST API contract for the Skillix backend. All request
 | `EVENT_CAPACITY_FULL` | 409 | Event has reached maximum registration capacity |
 | `DUPLICATE_REGISTRATION` | 409 | Student is already registered for this event |
 | `INTERNAL_SERVER_ERROR` | 500 | Unhandled server error |
+| `PAYLOAD_TOO_LARGE` | 413 | JSON exceeds 100 KiB |
+| `DATABASE_UNAVAILABLE` | 503 | Health query failed |
